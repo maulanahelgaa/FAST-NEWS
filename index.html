@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAST NEWS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0B0B0F;
+            --sidebar: #101016;
+            --card: #16161E;
+            --card-hover: #1E1E28;
+            --accent: #E53935;
+            --accent-glow: rgba(229, 57, 53, 0.3);
+            --accent-dark: #B71C1C;
+            --text: #F0F0F5;
+            --text-muted: #6B6B80;
+            --border: #25253A;
+            --success: #43A047;
+            --warning: #FB8C00;
+            --input-bg: #1A1A26;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+        .font-display { font-family: 'Bebas Neue', sans-serif; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* Login Page */
+        #loginPage {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg);
+        }
+        .login-bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            animation: orbFloat 8s ease-in-out infinite;
+        }
+        .login-bg-orb:nth-child(1) { width: 500px; height: 500px; background: var(--accent); top: -150px; left: -100px; }
+        .login-bg-orb:nth-child(2) { width: 400px; height: 400px; background: #7B1FA2; bottom: -100px; right: -100px; animation-delay: -3s; }
+        .login-bg-orb:nth-child(3) { width: 300px; height: 300px; background: #E65100; top: 50%; left: 60%; animation-delay: -5s; }
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -20px) scale(1.05); }
+            66% { transform: translate(-20px, 15px) scale(0.95); }
+        }
+        .login-card {
+            background: rgba(22, 22, 30, 0.85);
+            backdrop-filter: blur(40px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 40px;
+            width: 440px;
+            max-width: 92vw;
+            position: relative;
+            z-index: 2;
+        }
+        .login-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+        .login-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .login-input::placeholder { color: var(--text-muted); }
+        .btn-primary {
+            width: 100%;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 8px 25px var(--accent-glow); }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Sidebar */
+        #sidebar {
+            position: fixed;
+            left: 0; top: 0;
+            width: 270px;
+            height: 100vh;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            z-index: 40;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 24px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.25s;
+            border-left: 3px solid transparent;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+        .nav-item.active {
+            color: var(--accent);
+            background: rgba(229, 57, 53, 0.08);
+            border-left-color: var(--accent);
+        }
+        .nav-item i { width: 20px; text-align: center; font-size: 16px; }
+
+        /* Main */
+        #mainContent {
+            margin-left: 270px;
+            min-height: 100vh;
+            transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #topBar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background: rgba(11, 11, 15, 0.88);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .search-box {
+            flex: 1;
+            max-width: 480px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 16px 10px 42px;
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .search-box input::placeholder { color: var(--text-muted); }
+        .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 14px; }
+
+        /* Filter Bar */
+        #filterBar {
+            padding: 16px 32px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 11, 15, 0.5);
+            position: sticky;
+            top: 57px;
+            z-index: 25;
+            backdrop-filter: blur(10px);
+        }
+        .filter-chip {
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            transition: all 0.25s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .filter-chip:hover { border-color: var(--text-muted); color: var(--text); }
+        .filter-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .country-select {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            color: var(--text);
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+        .country-select:focus { border-color: var(--accent); }
+        .country-select option { background: var(--card); }
+
+        /* News Cards */
+        .news-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+        .news-card::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0;
+            width: 3px;
+            background: transparent;
+            transition: background 0.3s;
+            border-radius: 3px 0 0 3px;
+            z-index: 2;
+        }
+        .news-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(229, 57, 53, 0.3);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 30px var(--accent-glow);
+        }
+        .news-card:hover::before { background: var(--accent); }
+        .news-card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+        .genre-tag {
+            display: inline-flex;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Avatar */
+        .avatar-circle {
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            background: var(--accent);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .avatar-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Breaking Banner */
+        .breaking-banner {
+            background: linear-gradient(90deg, var(--accent-dark), var(--accent), var(--accent-dark));
+            padding: 10px 0;
+            overflow: hidden;
+            position: relative;
+        }
+        .breaking-text {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marquee 25s linear infinite;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* LIVE Badge */
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(229, 57, 53, 0.15);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+        .live-dot {
+            width: 7px; height: 7px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: livePulse 1.5s ease-in-out infinite;
+        }
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
+
+        /* Upload Form */
+        .upload-input, .upload-textarea, .upload-select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: var(--text);
+            font-size: 15px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .upload-input:focus, .upload-textarea:focus, .upload-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .upload-textarea { resize: vertical; min-height: 180px; line-height: 1.7; }
+        .upload-select option { background: var(--card); }
+
+        /* Toast */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 10px;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 300px;
+            max-width: 420px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid;
+        }
+        .toast.success { background: rgba(67,160,71,0.15); border-color: rgba(67,160,71,0.3); color: #66BB6A; }
+        .toast.error { background: rgba(229,57,53,0.15); border-color: rgba(229,57,53,0.3); color: #EF5350; }
+        .toast.warning { background: rgba(251,140,0,0.15); border-color: rgba(251,140,0,0.3); color: #FFA726; }
+        .toast.info { background: rgba(30,136,229,0.15); border-color: rgba(30,136,229,0.3); color: #42A5F5; }
+        @keyframes toastIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-exit { animation: toastOut 0.3s ease-in forwards; }
+        @keyframes toastOut {
+            to { transform: translateX(100px); opacity: 0; }
+        }
+
+        /* Section transitions */
+        .page-section { animation: fadeUp 0.4s ease; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal overlay */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.25s;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            max-width: 600px;
+            width: 92vw;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: modalIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.9) translateY(20px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        /* Profile photo upload */
+        .avatar-upload-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .avatar-upload-wrapper:hover .avatar-edit-overlay {
+            opacity: 1;
+        }
+        .avatar-edit-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .avatar-edit-overlay i {
+            color: #fff;
+            font-size: 20px;
+        }
+
+        /* Photo verification modal */
+        .verify-preview {
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+        .verify-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--input-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        .verify-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.4s ease, background 0.4s ease;
+            width: 0%;
+        }
+        .verify-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            font-size: 14px;
+        }
+        .verify-step .step-icon {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+        .verify-step.pending .step-icon { background: var(--input-bg); color: var(--text-muted); }
+        .verify-step.running .step-icon { background: rgba(30,136,229,0.2); color: #42A5F5; animation: spin 1s linear infinite; }
+        .verify-step.done .step-icon { background: rgba(67,160,71,0.2); color: #66BB6A; }
+        .verify-step.fail .step-icon { background: rgba(229,57,53,0.2); color: #EF5350; }
+
+        /* Mobile */
+        #sidebarOverlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 35;
+        }
+        #hamburger { display: none; }
+        @media (max-width: 1024px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+            #sidebarOverlay.open { display: block; }
+            #mainContent { margin-left: 0; }
+            #hamburger { display: flex; }
+            #filterBar { padding: 12px 16px; }
+            .news-grid { grid-template-columns: 1fr !important; }
+        }
+        @media (max-width: 640px) {
+            #topBar { padding: 12px 16px; }
+            .login-card { padding: 32px 24px; }
+        }
+
+        /* Spinner */
+        .spinner {
+            width: 20px; height: 20px;
+            border: 2.5px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; display: block; opacity: 0.3; }
+
+        /* Like animation */
+        .like-burst { animation: likeBurst 0.4s ease; }
+        @keyframes likeBurst {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+
+        /* News detail modal image */
+        .detail-img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        /* Hidden file input */
+        .hidden-input { display: none; }
+    </style>
+</head>
+<body>
+
+<!-- ========== HALAMAN LOGIN ========== -->
+<div id="loginPage">
+    <div class="login-bg-orb"></div>
+    <div class="login-bg-orb"></div>
+    <div class="login-bg-orb"></div>
+    <div class="login-card">
+        <div class="text-center mb-8">
+            <h1 class="font-display text-5xl tracking-wider" style="color: var(--accent);">FAST NEWS</h1>
+            <p class="text-sm mt-2" style="color: var(--text-muted);">Berita terkini, langsung dari sumbernya</p>
+        </div>
+
+        <div id="loginForm">
+            <div class="mb-4">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Username</label>
+                <input type="text" id="loginUsername" class="login-input" placeholder="Masukkan username">
+            </div>
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Password</label>
+                <input type="password" id="loginPassword" class="login-input" placeholder="Masukkan password">
+            </div>
+            <button class="btn-primary mb-4" onclick="handleLogin()">
+                <span id="loginBtnText">Masuk</span>
+            </button>
+            <p class="text-center text-sm" style="color: var(--text-muted);">
+                Belum punya akun? <a href="#" onclick="showRegister()" style="color: var(--accent); font-weight: 600;">Daftar sekarang</a>
+            </p>
+        </div>
+
+        <div id="registerForm" style="display:none;">
+            <div class="mb-3">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Nama Lengkap</label>
+                <input type="text" id="regName" class="login-input" placeholder="Masukkan nama lengkap">
+            </div>
+            <div class="mb-3">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Username</label>
+                <input type="text" id="regUsername" class="login-input" placeholder="Pilih username">
+            </div>
+            <div class="mb-3">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Password</label>
+                <input type="password" id="regPassword" class="login-input" placeholder="Buat password">
+            </div>
+            <div class="mb-3">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Konfirmasi Password</label>
+                <input type="password" id="regConfirm" class="login-input" placeholder="Ulangi password">
+            </div>
+            <div class="mb-5">
+                <label class="block text-sm font-semibold mb-2" style="color: var(--text-muted);">Negara</label>
+                <select id="regCountry" class="login-input" style="cursor:pointer;">
+                    <option value="">Pilih negara</option>
+                    <option value="Indonesia">Indonesia</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Singapura">Singapura</option>
+                    <option value="Amerika Serikat">Amerika Serikat</option>
+                    <option value="Jepang">Jepang</option>
+                    <option value="Korea Selatan">Korea Selatan</option>
+                    <option value="Inggris">Inggris</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Thailand">Thailand</option>
+                    <option value="India">India</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+            <button class="btn-primary mb-4" onclick="handleRegister()">
+                <span id="regBtnText">Daftar</span>
+            </button>
+            <p class="text-center text-sm" style="color: var(--text-muted);">
+                Sudah punya akun? <a href="#" onclick="showLogin()" style="color: var(--accent); font-weight: 600;">Masuk di sini</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- ========== HALAMAN UTAMA APLIKASI ========== -->
+<div id="appPage" style="display:none;">
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+        <div class="p-6 pb-4">
+            <div class="flex items-center gap-3">
+                <h1 class="font-display text-3xl tracking-wider" style="color: var(--accent);">FAST NEWS</h1>
+                <span class="live-badge ml-auto"><span class="live-dot"></span>LIVE</span>
+            </div>
+        </div>
+        <div class="px-3 flex-1">
+            <div class="text-xs font-bold uppercase tracking-widest px-5 mb-2 mt-2" style="color: var(--text-muted); opacity:0.5;">Menu</div>
+            <div class="nav-item active" data-page="home" onclick="navigateTo('home')">
+                <i class="fas fa-house"></i><span>Beranda</span>
+            </div>
+            <div class="nav-item" data-page="upload" onclick="navigateTo('upload')">
+                <i class="fas fa-pen-to-square"></i><span>Unggah Berita</span>
+            </div>
+            <div class="nav-item" data-page="mynews" onclick="navigateTo('mynews')">
+                <i class="fas fa-newspaper"></i><span>Berita Saya</span>
+            </div>
+            <div class="nav-item" data-page="profile" onclick="navigateTo('profile')">
+                <i class="fas fa-user"></i><span>Profil</span>
+            </div>
+            <div class="my-3 mx-5" style="border-top: 1px solid var(--border);"></div>
+            <div class="text-xs font-bold uppercase tracking-widest px-5 mb-2" style="color: var(--text-muted); opacity:0.5;">Lainnya</div>
+            <div class="nav-item" data-page="about" onclick="navigateTo('about')">
+                <i class="fas fa-circle-info"></i><span>Tentang</span>
+            </div>
+        </div>
+        <div class="p-4" style="border-top: 1px solid var(--border);">
+            <div class="flex items-center gap-3 px-2 mb-3">
+                <div id="sidebarAvatar" class="avatar-circle" style="width:36px;height:36px;font-size:13px;"></div>
+                <div class="flex-1 min-w-0">
+                    <div id="sidebarName" class="text-sm font-semibold truncate"></div>
+                    <div id="sidebarCountry" class="text-xs" style="color: var(--text-muted);"></div>
+                </div>
+            </div>
+            <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold transition-all" style="background: rgba(229,57,53,0.1); color: var(--accent); border-radius: 10px;" onmouseover="this.style.background='rgba(229,57,53,0.2)'" onmouseout="this.style.background='rgba(229,57,53,0.1)'">
+                <i class="fas fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div id="mainContent">
+        <header id="topBar">
+            <button id="hamburger" class="w-10 h-10 items-center justify-center rounded-lg transition-colors" style="color: var(--text-muted); background: var(--input-bg); display:none;" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Cari berita..." oninput="handleSearch()">
+            </div>
+            <div class="ml-auto flex items-center gap-4">
+                <span id="liveClock" class="text-sm font-mono hidden sm:block" style="color: var(--text-muted);"></span>
+                <span class="live-badge hidden sm:inline-flex"><span class="live-dot"></span>LIVE</span>
+            </div>
+        </header>
+
+        <div id="filterBar">
+            <span class="text-xs font-bold uppercase tracking-widest mr-1" style="color: var(--text-muted);">Genre:</span>
+            <button class="filter-chip active" data-genre="all" onclick="setGenreFilter('all')">Semua</button>
+            <button class="filter-chip" data-genre="Politik" onclick="setGenreFilter('Politik')">Politik</button>
+            <button class="filter-chip" data-genre="Ekonomi" onclick="setGenreFilter('Ekonomi')">Ekonomi</button>
+            <button class="filter-chip" data-genre="Teknologi" onclick="setGenreFilter('Teknologi')">Teknologi</button>
+            <button class="filter-chip" data-genre="Olahraga" onclick="setGenreFilter('Olahraga')">Olahraga</button>
+            <button class="filter-chip" data-genre="Hiburan" onclick="setGenreFilter('Hiburan')">Hiburan</button>
+            <button class="filter-chip" data-genre="Kesehatan" onclick="setGenreFilter('Kesehatan')">Kesehatan</button>
+            <button class="filter-chip" data-genre="Sains" onclick="setGenreFilter('Sains')">Sains</button>
+            <button class="filter-chip" data-genre="Lainnya" onclick="setGenreFilter('Lainnya')">Lainnya</button>
+            <div class="mx-2" style="width:1px; height:24px; background: var(--border);"></div>
+            <span class="text-xs font-bold uppercase tracking-widest mr-1" style="color: var(--text-muted);">Negara:</span>
+            <select id="countryFilter" class="country-select" onchange="setCountryFilter(this.value)">
+                <option value="all">Semua Negara</option>
+                <option value="Indonesia">Indonesia</option>
+                <option value="Malaysia">Malaysia</option>
+                <option value="Singapura">Singapura</option>
+                <option value="Amerika Serikat">Amerika Serikat</option>
+                <option value="Jepang">Jepang</option>
+                <option value="Korea Selatan">Korea Selatan</option>
+                <option value="Inggris">Inggris</option>
+                <option value="Australia">Australia</option>
+                <option value="Thailand">Thailand</option>
+                <option value="India">India</option>
+                <option value="Lainnya">Lainnya</option>
+            </select>
+        </div>
+
+        <div class="breaking-banner" id="breakingBanner">
+            <div class="flex items-center">
+                <span class="bg-white text-black font-extrabold text-xs px-3 py-1 mr-4 tracking-wider shrink-0" style="font-family:'Bebas Neue',sans-serif; font-size:14px;">BREAKING</span>
+                <span class="breaking-text" id="breakingText"></span>
+            </div>
+        </div>
+
+        <div class="p-4 sm:p-6 lg:p-8">
+
+            <!-- HOME -->
+            <section id="homeSection" class="page-section">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-extrabold">Berita Terkini</h2>
+                    <span id="newsCount" class="text-sm" style="color: var(--text-muted);"></span>
+                </div>
+                <div id="newsGrid" class="news-grid grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                <div id="emptyNews" class="empty-state" style="display:none;">
+                    <i class="fas fa-inbox"></i>
+                    <p class="text-lg font-semibold mb-1">Tidak ada berita ditemukan</p>
+                    <p class="text-sm">Coba ubah filter atau kata kunci pencarian</p>
+                </div>
+            </section>
+
+            <!-- UPLOAD -->
+            <section id="uploadSection" class="page-section" style="display:none;">
+                <h2 class="text-2xl font-extrabold mb-6">Unggah Berita Baru</h2>
+                <div class="max-w-2xl">
+                    <div class="p-6 rounded-2xl" style="background: var(--card); border: 1px solid var(--border);">
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold mb-2">Judul Berita</label>
+                            <input type="text" id="newsTitle" class="upload-input" placeholder="Tulis judul yang menarik dan informatif">
+                        </div>
+                        <div class="mb-5">
+                            <label class="block text-sm font-semibold mb-2">Isi Berita</label>
+                            <textarea id="newsContent" class="upload-textarea" placeholder="Tulis isi berita secara lengkap dan faktual..."></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">Genre</label>
+                                <select id="newsGenre" class="upload-select">
+                                    <option value="">Pilih genre</option>
+                                    <option value="Politik">Politik</option>
+                                    <option value="Ekonomi">Ekonomi</option>
+                                    <option value="Teknologi">Teknologi</option>
+                                    <option value="Olahraga">Olahraga</option>
+                                    <option value="Hiburan">Hiburan</option>
+                                    <option value="Kesehatan">Kesehatan</option>
+                                    <option value="Sains">Sains</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-2">URL Gambar (opsional)</label>
+                                <input type="text" id="newsImage" class="upload-input" placeholder="https://...">
+                            </div>
+                        </div>
+                        <button id="publishBtn" class="btn-primary" onclick="handlePublish()" style="max-width:280px;">
+                            <i class="fas fa-shield-check mr-2"></i>Periksa & Terbitkan
+                        </button>
+                    </div>
+                    <div class="mt-5 p-5 rounded-xl" style="background: rgba(229,57,53,0.06); border: 1px solid rgba(229,57,53,0.15);">
+                        <div class="flex items-start gap-3">
+                            <i class="fas fa-shield-halved mt-0.5" style="color: var(--accent);"></i>
+                            <div>
+                                <p class="font-semibold text-sm mb-1" style="color: var(--accent);">Kebijakan Konten</p>
+                                <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Semua berita akan melewati sistem verifikasi otomatis. Konten yang mengandung materi NSFW, ujaran kebencian, rasisme, ancaman kekerasan, atau konten yang melanggar hukum akan ditolak secara otomatis. Pastikan berita yang Anda unggah faktual dan layak dipublikasikan.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MY NEWS -->
+            <section id="mynewsSection" class="page-section" style="display:none;">
+                <h2 class="text-2xl font-extrabold mb-6">Berita Saya</h2>
+                <div id="myNewsGrid" class="news-grid grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+                <div id="emptyMyNews" class="empty-state" style="display:none;">
+                    <i class="fas fa-pen-to-square"></i>
+                    <p class="text-lg font-semibold mb-1">Belum ada berita</p>
+                    <p class="text-sm mb-4">Mulai unggah berita pertamamu</p>
+                    <button onclick="navigateTo('upload')" class="px-5 py-2.5 rounded-lg text-sm font-bold" style="background: var(--accent); color: #fff;">Unggah Sekarang</button>
+                </div>
+            </section>
+
+            <!-- PROFILE -->
+            <section id="profileSection" class="page-section" style="display:none;">
+                <h2 class="text-2xl font-extrabold mb-6">Profil Saya</h2>
+                <div class="max-w-lg">
+                    <div class="p-8 rounded-2xl text-center" style="background: var(--card); border: 1px solid var(--border);">
+                        <!-- Avatar dengan tombol ganti foto -->
+                        <div class="avatar-upload-wrapper mx-auto mb-4" style="width:96px;height:96px;" onclick="triggerPhotoUpload()" title="Ganti foto profil">
+                            <div id="profileAvatar" class="avatar-circle" style="width:96px;height:96px;font-size:32px;"></div>
+                            <div class="avatar-edit-overlay">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="photoInput" class="hidden-input" accept="image/png,image/jpeg,image/webp,image/gif" onchange="handlePhotoSelect(event)">
+                        <p class="text-xs mb-6" style="color: var(--text-muted);">Klik foto untuk mengganti</p>
+                        <h3 id="profileName" class="text-xl font-bold mb-1"></h3>
+                        <p id="profileUsername" class="text-sm mb-1" style="color: var(--text-muted);"></p>
+                        <p id="profileCountry" class="text-sm mb-6" style="color: var(--text-muted);"></p>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <div id="statNews" class="text-2xl font-extrabold" style="color: var(--accent);">0</div>
+                                <div class="text-xs mt-1" style="color: var(--text-muted);">Berita</div>
+                            </div>
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <div id="statLikes" class="text-2xl font-extrabold" style="color: var(--accent);">0</div>
+                                <div class="text-xs mt-1" style="color: var(--text-muted);">Suka</div>
+                            </div>
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <div id="statSince" class="text-2xl font-extrabold" style="color: var(--accent);">-</div>
+                                <div class="text-xs mt-1" style="color: var(--text-muted);">Bergabung</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Tombol hapus foto -->
+                    <div id="removePhotoWrapper" class="mt-4 text-center" style="display:none;">
+                        <button onclick="removeProfilePhoto()" class="px-5 py-2.5 rounded-lg text-sm font-semibold transition-all" style="background: rgba(229,57,53,0.1); color: var(--accent);" onmouseover="this.style.background='rgba(229,57,53,0.2)'" onmouseout="this.style.background='rgba(229,57,53,0.1)'">
+                            <i class="fas fa-trash-can mr-1"></i> Hapus Foto Profil
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABOUT -->
+            <section id="aboutSection" class="page-section" style="display:none;">
+                <h2 class="text-2xl font-extrabold mb-6">Tentang FAST NEWS</h2>
+                <div class="max-w-2xl">
+                    <div class="p-8 rounded-2xl" style="background: var(--card); border: 1px solid var(--border);">
+                        <div class="flex items-center gap-4 mb-6">
+                            <h3 class="font-display text-4xl tracking-wider" style="color: var(--accent);">FAST NEWS</h3>
+                            <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+                        </div>
+                        <p class="leading-relaxed mb-4" style="color: var(--text-muted);">FAST NEWS adalah platform berita real-time yang memungkinkan siapa saja untuk berbagi informasi terkini dari seluruh dunia. Kami percaya bahwa setiap orang berhak menjadi jurnalis warga.</p>
+                        <p class="leading-relaxed mb-4" style="color: var(--text-muted);">Dengan sistem verifikasi konten otomatis, kami memastikan bahwa semua berita yang dipublikasikan bebas dari konten NSFW, ujaran kebencian, rasisme, dan ancaman kekerasan.</p>
+                        <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <i class="fas fa-bolt mb-2" style="color: var(--accent); font-size: 20px;"></i>
+                                <p class="font-semibold text-sm">Real-Time</p>
+                                <p class="text-xs mt-1" style="color: var(--text-muted);">Berita langsung dipublikasikan setelah verifikasi</p>
+                            </div>
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <i class="fas fa-shield-halved mb-2" style="color: var(--accent); font-size: 20px;"></i>
+                                <p class="font-semibold text-sm">Terverifikasi</p>
+                                <p class="text-xs mt-1" style="color: var(--text-muted);">Sistem moderasi otomatis 24/7</p>
+                            </div>
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <i class="fas fa-globe mb-2" style="color: var(--accent); font-size: 20px;"></i>
+                                <p class="font-semibold text-sm">Global</p>
+                                <p class="text-xs mt-1" style="color: var(--text-muted);">Berita dari berbagai negara di dunia</p>
+                            </div>
+                            <div class="p-4 rounded-xl" style="background: var(--input-bg);">
+                                <i class="fas fa-users mb-2" style="color: var(--accent); font-size: 20px;"></i>
+                                <p class="font-semibold text-sm">Jurnalis Warga</p>
+                                <p class="text-xs mt-1" style="color: var(--text-muted);">Siapa saja bisa berkontribusi</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<!-- Modal Container -->
+<div id="modalContainer"></div>
+
+<!-- Canvas tersembunyi untuk analisis gambar -->
+<canvas id="analysisCanvas" class="hidden-input"></canvas>
+
+<script>
+/* =============================================
+   KONFIGURASI & KONSTANTA
+   ============================================= */
+const COUNTRIES = {
+    'Indonesia': '🇮🇩', 'Malaysia': '🇲🇾', 'Singapura': '🇸🇬',
+    'Amerika Serikat': '🇺🇸', 'Jepang': '🇯🇵', 'Korea Selatan': '🇰🇷',
+    'Inggris': '🇬🇧', 'Australia': '🇦🇺', 'Thailand': '🇹🇭',
+    'India': '🇮🇳', 'Lainnya': '🌍'
+};
+
+const GENRE_COLORS = {
+    'Politik': { bg: 'rgba(229,57,53,0.15)', text: '#EF5350' },
+    'Ekonomi': { bg: 'rgba(67,160,71,0.15)', text: '#66BB6A' },
+    'Teknologi': { bg: 'rgba(30,136,229,0.15)', text: '#42A5F5' },
+    'Olahraga': { bg: 'rgba(251,140,0,0.15)', text: '#FFA726' },
+    'Hiburan': { bg: 'rgba(142,36,170,0.15)', text: '#AB47BC' },
+    'Kesehatan': { bg: 'rgba(0,172,193,0.15)', text: '#26C6DA' },
+    'Sains': { bg: 'rgba(92,107,192,0.15)', text: '#7986CB' },
+    'Lainnya': { bg: 'rgba(117,117,117,0.15)', text: '#9E9E9E' }
+};
+
+/* =============================================
+   SISTEM MODERASI KONTEN TEKS
+   ============================================= */
+const MODERATION_RULES = {
+    nsfw: {
+        label: 'Konten NSFW / Seksual',
+        keywords: ['porn','porno','sex','seks','ngentot','memek','kontol','peju','bugil','telanjang','bokep','nude','naked','xxx','payudara','dada','vagina','penis','masturbasi','oral','anal','fetish','horny','cabul','mesum','perkosa','rape','pedofil']
+    },
+    racist: {
+        label: 'Ujaran Rasial / Diskriminasi',
+        keywords: ['nigger','negro','cina babi','babi cina','kampungan','ras tercela','ras inferior','ras unggul','pembersihan ras','genosida rasial','kulit hitam hina','kulit putih superior']
+    },
+    hate: {
+        label: 'Ujaran Kebencian / SARA',
+        keywords: ['benci islam','benci kristen','benci hindu','agama palsu','agama sampah','tuhan palsu','allah palsu','umat sesat','kafir anjing','musuh agama','sara provokasi','menghina suku','menghina agama','tolol agama','bodoh agama']
+    },
+    threat: {
+        label: 'Ancaman Kekerasan / Terorisme',
+        keywords: ['aku akan membunuh','saya akan membunuh','aku bunuh kamu','saya bunuh kamu','ancam membunuh','target pembunuhan','serangan teror','bom meledak','ledakan bom','teroris','terorisme','pemboman','menembak orang','penembakan massal','bakar hidup hidup','penggal kepala']
+    }
+};
+
+function moderateContent(text) {
+    const lower = text.toLowerCase();
+    for (const [category, rule] of Object.entries(MODERATION_RULES)) {
+        for (const kw of rule.keywords) {
+            if (lower.includes(kw.toLowerCase())) {
+                return { flagged: true, category, label: rule.label, keyword: kw };
+            }
+        }
+    }
+    return { flagged: false };
+}
+
+/* =============================================
+   SISTEM MODERASI GAMBAR (NSFW DETECTION)
+   Analisis warna kulit, rasio, dan pola piksel
+   ============================================= */
+function analyzeImageNSFW(imageElement) {
+    const canvas = document.getElementById('analysisCanvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    // Ukuran analisis (resize ke resolusi kecil untuk performa)
+    const maxDim = 150;
+    let w = imageElement.naturalWidth || imageElement.width;
+    let h = imageElement.naturalHeight || imageElement.height;
+    const ratio = Math.min(maxDim / w, maxDim / h, 1);
+    w = Math.round(w * ratio);
+    h = Math.round(h * ratio);
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(imageElement, 0, 0, w, h);
+
+    const imageData = ctx.getImageData(0, 0, w, h);
+    const data = imageData.data;
+    const totalPixels = w * h;
+
+    let skinPixels = 0;
+    let darkPixels = 0;
+    let warmPixels = 0;
+    let redDominant = 0;
+    let highSaturation = 0;
+
+    for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+
+        // Deteksi warna kulit menggunakan model RGB sederhana
+        // Rentang kulit berdasarkan penelitian peer-reviewed
+        if (r > 95 && g > 40 && b > 20 &&
+            r > g && r > b &&
+            (r - g) > 15 &&
+            Math.abs(r - g) < 100 &&
+            r - b > 15 &&
+            (Math.max(r, g, b) - Math.min(r, g, b)) > 15) {
+            skinPixels++;
+        }
+
+        // Piksel gelap
+        if (r < 40 && g < 40 && b < 40) darkPixels++;
+
+        // Piksel hangat (merah/oranye tinggi)
+        if (r > 180 && g > 80 && g < 180 && b < 120) warmPixels++;
+
+        // Dominasi merah
+        if (r > 150 && r - g > 60 && r - b > 60) redDominant++;
+
+        // Saturasi tinggi
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        if (max > 0) {
+            const sat = (max - min) / max;
+            if (sat > 0.6) highSaturation++;
+        }
+    }
+
+    const skinRatio = skinPixels / totalPixels;
+    const darkRatio = darkPixels / totalPixels;
+    const warmRatio = warmPixels / totalPixels;
+    const redRatio = redDominant / totalPixels;
+    const satRatio = highSaturation / totalPixels;
+
+    // Aspek rasio - gambar portrait sempit bisa mencurigakan
+    const origW = imageElement.naturalWidth || imageElement.width;
+    const origH = imageElement.naturalHeight || imageElement.height;
+    const aspectRatio = origW / origH;
+
+    // Skor NSFW (0-100)
+    let nsfwScore = 0;
+    let reasons = [];
+
+    // Rasio kulit tinggi (di atas 40% sangat mencurigakan untuk foto profil)
+    if (skinRatio > 0.45) {
+        nsfwScore += 35;
+        reasons.push('Deteksi area kulit terlalu luas (' + Math.round(skinRatio * 100) + '%)');
+    } else if (skinRatio > 0.35) {
+        nsfwScore += 20;
+        reasons.push('Rasio area kulit tinggi (' + Math.round(skinRatio * 100) + '%)');
+    } else if (skinRatio > 0.25) {
+        nsfwScore += 10;
+    }
+
+    // Kombinasi rasio kulit tinggi + saturasi tinggi = sangat mencurigakan
+    if (skinRatio > 0.3 && satRatio > 0.4) {
+        nsfwScore += 25;
+        reasons.push('Kombinasi area kulit dan saturasi warna tinggi');
+    }
+
+    // Kombinasi rasio kulit + dominasi merah (warna daging/kulit telanjang)
+    if (skinRatio > 0.3 && redRatio > 0.15) {
+        nsfwScore += 20;
+        reasons.push('Pola warna yang tidak sesuai untuk foto profil');
+    }
+
+    // Warna hangat berlebihan
+    if (warmRatio > 0.3 && skinRatio > 0.2) {
+        nsfwScore += 15;
+        reasons.push('Konsentrasi warna hangat yang tidak wajar');
+    }
+
+    // Aspek rasio portrait sangat sempit
+    if (aspectRatio < 0.5) {
+        nsfwScore += 10;
+        reasons.push('Rasio gambar tidak sesuai untuk foto profil');
+    }
+
+    // Area gelap tinggi + kulit tinggi
+    if (darkRatio > 0.3 && skinRatio > 0.2) {
+        nsfwScore += 15;
+        reasons.push('Komposisi gambar mencurigakan');
+    }
+
+    // Gambar terlalu kecil
+    if (origW < 50 || origH < 50) {
+        nsfwScore += 20;
+        reasons.push('Resolusi gambar terlalu rendah');
+    }
+
+    nsfwScore = Math.min(nsfwScore, 100);
+
+    return {
+        score: nsfwScore,
+        rejected: nsfwScore >= 50,
+        reasons: reasons,
+        metrics: {
+            skinRatio: Math.round(skinRatio * 100),
+            saturation: Math.round(satRatio * 100),
+            warmRatio: Math.round(warmRatio * 100),
+            darkRatio: Math.round(darkRatio * 100),
+            dimensions: origW + 'x' + origH,
+            aspectRatio: aspectRatio.toFixed(2)
+        }
+    };
+}
+
+/* =============================================
+   STATE APLIKASI
+   ============================================= */
+let currentUser = null;
+let currentPage = 'home';
+let activeGenre = 'all';
+let activeCountry = 'all';
+let searchQuery = '';
+let pendingPhotoData = null;
+
+/* =============================================
+   DATA BERITA SAMPEL
+   ============================================= */
+const sampleNews = [
+    {
+        id: 's1', title: 'Pemerintah Indonesia Luncurkan Program Digitalisasi UMKM Nasional',
+        content: 'Pemerintah Indonesia secara resmi meluncurkan program digitalisasi UMKM yang menargetkan 30 juta pelaku usaha mikro, kecil, dan menengah untuk beralih ke platform digital dalam tiga tahun ke depan. Program ini dilengkapi dengan pelatihan, pendampingan, dan akses permodalan melalui kerjasama dengan bank-bank negara.',
+        genre: 'Ekonomi', country: 'Indonesia', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/umkm2024/800/400.jpg',
+        likes: 142, comments: 38, likedBy: [], timestamp: Date.now() - 1200000
+    },
+    {
+        id: 's2', title: 'Korea Selatan Pimpin Pasar Chip Semikonduktor Global di 2025',
+        content: 'Menurut laporan terbaru dari SEMI, Korea Selatan berhasil mempertahankan posisinya sebagai pemimpin pasar chip semikonduktor global. Samsung Electronics dan SK Hynix mencatatkan pertumbuhan pendapatan yang signifikan berkat permintaan tinggi untuk chip AI dan memori HBM.',
+        genre: 'Teknologi', country: 'Korea Selatan', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/chip2025/800/400.jpg',
+        likes: 98, comments: 22, likedBy: [], timestamp: Date.now() - 3600000
+    },
+    {
+        id: 's3', title: 'Tim Nasional Indonesia Melaju ke Semifinal Piala AFF 2025',
+        content: 'Tim nasional Indonesia berhasil melaju ke babak semifinal Piala AFF 2025 setelah mengalahkan Thailand dengan skor 2-1 di Stadion Utama Gelora Bung Karno. Gol-gol kemenangan dicetak oleh striker andalan Indonesia di menit ke-55 dan ke-78.',
+        genre: 'Olahraga', country: 'Indonesia', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/aff2025/800/400.jpg',
+        likes: 312, comments: 87, likedBy: [], timestamp: Date.now() - 1800000
+    },
+    {
+        id: 's4', title: 'WHO Umumkan Vaksin Baru untuk Penyakit Tropis yang Mengancam Asia',
+        content: 'Organisasi Kesehatan Dunia (WHO) mengumumkan keberhasilan uji klinis fase 3 untuk vaksin baru yang menargetkan penyakit tropis yang selama ini mengancam kawasan Asia Tenggara. Vaksin ini diklaim memiliki efikasi sebesar 89% dan direncanakan akan didistribusikan mulai pertengahan tahun depan.',
+        genre: 'Kesehatan', country: 'Lainnya', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/who2025/800/400.jpg',
+        likes: 76, comments: 15, likedBy: [], timestamp: Date.now() - 7200000
+    },
+    {
+        id: 's5', title: 'Jepang Berhasil Landing Pesawat Tanpa Awak di Bulan untuk Kedua Kalinya',
+        content: 'JAXA, badan antariksa Jepang, berhasil mendaratkan pesawat tanpa awak di permukaan bulan untuk kedua kalinya dalam sejarah. Misi ini membawa instrumen penelitian yang akan mempelajari komposisi mineral di kutub selatan bulan sebagai persiapan misi berawak di masa depan.',
+        genre: 'Sains', country: 'Jepang', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/jaxa2025/800/400.jpg',
+        likes: 205, comments: 44, likedBy: [], timestamp: Date.now() - 5400000
+    },
+    {
+        id: 's6', title: 'Film Animasi Indonesia Masuk Nominasi Festival Film Internasional Cannes',
+        content: 'Film animasi karya sutradara muda Indonesia berhasil masuk dalam daftar nominasi Festival Film Cannes 2025 kategori animasi terbaik. Film yang mengangkat tema cerita rakyat Nusantara ini mendapat pujian dari kritikus internasional atas kualitas visual dan narasinya yang mendalam.',
+        genre: 'Hiburan', country: 'Indonesia', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/cannes2025/800/400.jpg',
+        likes: 189, comments: 56, likedBy: [], timestamp: Date.now() - 9000000
+    },
+    {
+        id: 's7', title: 'Parlemen Inggris Sahkan Regulasi Kecerdasan Buatan Paling Ketat di Dunia',
+        content: 'Parlemen Inggris secara resmi mengesahkan regulasi kecerdasan buatan yang dianggap paling komprehensif di dunia. Regulasi ini mencakup pengawasan terhadap pengembangan model AI foundation, transparansi algoritma, dan perlindungan hak cipta bagi kreator konten.',
+        genre: 'Politik', country: 'Inggris', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/ukai2025/800/400.jpg',
+        likes: 67, comments: 29, likedBy: [], timestamp: Date.now() - 14400000
+    },
+    {
+        id: 's8', title: 'Startup Singapura Raih Pendanaan $500 Juta untuk Teknologi Energi Bersih',
+        content: 'Startup asal Singapura yang berfokus pada pengembangan teknologi sel bahan bakar hidrogen berhasil meraih pendanaan Seri C senilai $500 juta. Investasi ini dipimpin oleh sovereign wealth fund Singapura dan beberapa investor institusional global.',
+        genre: 'Teknologi', country: 'Singapura', author: 'Admin', authorUsername: 'admin',
+        image: 'https://picsum.photos/seed/sgstartup/800/400.jpg',
+        likes: 54, comments: 11, likedBy: [], timestamp: Date.now() - 18000000
+    }
+];
+
+/* =============================================
+   FUNGSI UTILITAS
+   ============================================= */
+function getNewsData() {
+    const stored = localStorage.getItem('fastnews_data');
+    if (stored) return JSON.parse(stored);
+    localStorage.setItem('fastnews_data', JSON.stringify(sampleNews));
+    return [...sampleNews];
+}
+
+function saveNewsData(data) {
+    localStorage.setItem('fastnews_data', JSON.stringify(data));
+}
+
+function getUsers() {
+    return JSON.parse(localStorage.getItem('fastnews_users') || '[]');
+}
+
+function saveUsers(users) {
+    localStorage.setItem('fastnews_users', JSON.stringify(users));
+}
+
+function formatTimeAgo(ts) {
+    const diff = Date.now() - ts;
+    const secs = Math.floor(diff / 1000);
+    if (secs < 60) return 'baru saja';
+    const mins = Math.floor(secs / 60);
+    if (mins < 60) return mins + ' menit lalu';
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return hrs + ' jam lalu';
+    const days = Math.floor(hrs / 24);
+    if (days < 30) return days + ' hari lalu';
+    return new Date(ts).toLocaleDateString('id-ID');
+}
+
+function getCountryFlag(country) { return COUNTRIES[country] || '🌍'; }
+function getGenreStyle(genre) { return GENRE_COLORS[genre] || GENRE_COLORS['Lainnya']; }
+function generateId() { return 'n' + Date.now() + Math.random().toString(36).substr(2, 5); }
+function getInitials(name) { return name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2); }
+function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+
+/* Membuat HTML avatar berdasarkan data user */
+function renderAvatarHTML(username, name, size, fontSize) {
+    const users = getUsers();
+    const user = users.find(u => u.username === username);
+    let inner = '';
+    if (user && user.profilePhoto) {
+        inner = `<img src="${user.profilePhoto}" alt="${escapeHtml(name)}">`;
+    } else {
+        inner = escapeHtml(getInitials(name));
+    }
+    return `<div class="avatar-circle" style="width:${size}px;height:${size}px;font-size:${fontSize || Math.round(size*0.35)}px;">${inner}</div>`;
+}
+
+/* =============================================
+   TOAST NOTIFICATION
+   ============================================= */
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const icons = { success: 'fa-circle-check', error: 'fa-circle-xmark', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<i class="fas ${icons[type]}"></i><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.classList.add('toast-exit');
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+/* =============================================
+   AUTENTIKASI
+   ============================================= */
+function showLogin() {
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('registerForm').style.display = 'none';
+}
+
+function showRegister() {
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerForm').style.display = 'block';
+}
+
+function handleLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if (!username || !password) { showToast('Username dan password wajib diisi', 'warning'); return; }
+    const users = getUsers();
+    const user = users.find(u => u.username === username && u.password === password);
+    if (!user) { showToast('Username atau password salah', 'error'); return; }
+    currentUser = user;
+    localStorage.setItem('fastnews_session', JSON.stringify(user));
+    showToast('Selamat datang, ' + user.name + '!', 'success');
+    enterApp();
+}
+
+function handleRegister() {
+    const name = document.getElementById('regName').value.trim();
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const confirm = document.getElementById('regConfirm').value;
+    const country = document.getElementById('regCountry').value;
+    if (!name || !username || !password || !confirm || !country) { showToast('Semua field wajib diisi', 'warning'); return; }
+    if (username.length < 3) { showToast('Username minimal 3 karakter', 'warning'); return; }
+    if (password.length < 6) { showToast('Password minimal 6 karakter', 'warning'); return; }
+    if (password !== confirm) { showToast('Konfirmasi password tidak cocok', 'error'); return; }
+    const users = getUsers();
+    if (users.find(u => u.username === username)) { showToast('Username sudah digunakan', 'error'); return; }
+    const newUser = { name, username, password, country, joinedAt: Date.now(), profilePhoto: '' };
+    users.push(newUser);
+    saveUsers(users);
+    currentUser = newUser;
+    localStorage.setItem('fastnews_session', JSON.stringify(newUser));
+    showToast('Akun berhasil dibuat! Selamat datang, ' + name, 'success');
+    enterApp();
+}
+
+function handleLogout() {
+    currentUser = null;
+    localStorage.removeItem('fastnews_session');
+    document.getElementById('appPage').style.display = 'none';
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+    showToast('Berhasil keluar', 'info');
+}
+
+function enterApp() {
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('appPage').style.display = 'block';
+    updateSidebarUser();
+    navigateTo('home');
+}
+
+function updateSidebarUser() {
+    if (!currentUser) return;
+    const sidebarAvatar = document.getElementById('sidebarAvatar');
+    if (currentUser.profilePhoto) {
+        sidebarAvatar.innerHTML = `<img src="${currentUser.profilePhoto}" alt="">`;
+    } else {
+        sidebarAvatar.textContent = getInitials(currentUser.name);
+    }
+    document.getElementById('sidebarName').textContent = currentUser.name;
+    document.getElementById('sidebarCountry').textContent = getCountryFlag(currentUser.country) + ' ' + currentUser.country;
+}
+
+/* =============================================
+   NAVIGASI
+   ============================================= */
+function navigateTo(page) {
+    currentPage = page;
+    document.querySelectorAll('.page-section').forEach(s => s.style.display = 'none');
+    const sectionMap = { home: 'homeSection', upload: 'uploadSection', mynews: 'mynewsSection', profile: 'profileSection', about: 'aboutSection' };
+    const section = document.getElementById(sectionMap[page]);
+    if (section) {
+        section.style.display = 'block';
+        section.classList.remove('page-section');
+        void section.offsetWidth;
+        section.classList.add('page-section');
+    }
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.page === page);
+    });
+    if (page === 'home') renderNewsFeed();
+    if (page === 'mynews') renderMyNews();
+    if (page === 'profile') renderProfile();
+    closeSidebar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+/* =============================================
+   FILTER & PENCARIAN
+   ============================================= */
+function setGenreFilter(genre) {
+    activeGenre = genre;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.genre === genre));
+    renderNewsFeed();
+}
+
+function setCountryFilter(country) {
+    activeCountry = country;
+    renderNewsFeed();
+}
+
+function handleSearch() {
+    searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+    renderNewsFeed();
+}
+
+function getFilteredNews(allNews) {
+    return allNews.filter(n => {
+        if (activeGenre !== 'all' && n.genre !== activeGenre) return false;
+        if (activeCountry !== 'all' && n.country !== activeCountry) return false;
+        if (searchQuery && !n.title.toLowerCase().includes(searchQuery) && !n.content.toLowerCase().includes(searchQuery)) return false;
+        return true;
+    });
+}
+
+/* =============================================
+   RENDER BERITA
+   ============================================= */
+function createNewsCard(news) {
+    const gs = getGenreStyle(news.genre);
+    const flag = getCountryFlag(news.country);
+    const isLiked = currentUser && news.likedBy && news.likedBy.includes(currentUser.username);
+    const imgSrc = news.image || `https://picsum.photos/seed/${news.id}/800/400.jpg`;
+    const authorUsername = news.authorUsername || '';
+    const avatarHtml = renderAvatarHTML(authorUsername, news.author, 28, 11);
+    return `
+        <article class="news-card" onclick="openNewsDetail('${news.id}')">
+            <img class="news-card-img" src="${escapeHtml(imgSrc)}" alt="" onerror="this.src='https://picsum.photos/seed/fallback${news.id}/800/400.jpg'">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="genre-tag" style="background:${gs.bg}; color:${gs.text};">${escapeHtml(news.genre)}</span>
+                    <span class="text-xs font-medium" style="color: var(--text-muted);">${flag} ${escapeHtml(news.country)}</span>
+                </div>
+                <h3 class="font-bold text-lg leading-snug mb-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(news.title)}</h3>
+                <p class="text-sm leading-relaxed mb-4" style="color: var(--text-muted); display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${escapeHtml(news.content)}</p>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        ${avatarHtml}
+                        <div>
+                            <span class="text-xs font-semibold">${escapeHtml(news.author)}</span>
+                            <span class="text-xs ml-2" style="color: var(--text-muted);">${formatTimeAgo(news.timestamp)}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs" style="color: var(--text-muted);">
+                        <button onclick="event.stopPropagation(); toggleLike('${news.id}')" class="flex items-center gap-1 transition-colors hover:text-red-400 ${isLiked ? 'text-red-400' : ''}" id="likeBtn-${news.id}">
+                            <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i>
+                            <span>${news.likes}</span>
+                        </button>
+                        <span class="flex items-center gap-1"><i class="far fa-comment"></i> ${news.comments}</span>
+                    </div>
+                </div>
+            </div>
+        </article>
+    `;
+}
+
+function renderNewsFeed() {
+    const allNews = getNewsData();
+    const filtered = getFilteredNews(allNews);
+    filtered.sort((a, b) => b.timestamp - a.timestamp);
+    const grid = document.getElementById('newsGrid');
+    const empty = document.getElementById('emptyNews');
+    document.getElementById('newsCount').textContent = filtered.length + ' berita ditemukan';
+    if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+    } else {
+        empty.style.display = 'none';
+        grid.innerHTML = filtered.map(createNewsCard).join('');
+    }
+}
+
+function renderMyNews() {
+    if (!currentUser) return;
+    const allNews = getNewsData();
+    const myNews = allNews.filter(n => n.authorUsername === currentUser.username);
+    const grid = document.getElementById('myNewsGrid');
+    const empty = document.getElementById('emptyMyNews');
+    if (myNews.length === 0) {
+        grid.innerHTML = '';
+        empty.style.display = 'block';
+    } else {
+        empty.style.display = 'none';
+        myNews.sort((a, b) => b.timestamp - a.timestamp);
+        grid.innerHTML = myNews.map(createNewsCard).join('');
+    }
+}
+
+function renderProfile() {
+    if (!currentUser) return;
+    // Refresh user data dari storage
+    const users = getUsers();
+    const freshUser = users.find(u => u.username === currentUser.username);
+    if (freshUser) currentUser = freshUser;
+
+    const profileAvatar = document.getElementById('profileAvatar');
+    if (currentUser.profilePhoto) {
+        profileAvatar.innerHTML = `<img src="${currentUser.profilePhoto}" alt="">`;
+        document.getElementById('removePhotoWrapper').style.display = 'block';
+    } else {
+        profileAvatar.textContent = getInitials(currentUser.name);
+        document.getElementById('removePhotoWrapper').style.display = 'none';
+    }
+    document.getElementById('profileName').textContent = currentUser.name;
+    document.getElementById('profileUsername').textContent = '@' + currentUser.username;
+    document.getElementById('profileCountry').textContent = getCountryFlag(currentUser.country) + ' ' + currentUser.country;
+    const allNews = getNewsData();
+    const myNews = allNews.filter(n => n.authorUsername === currentUser.username);
+    document.getElementById('statNews').textContent = myNews.length;
+    document.getElementById('statLikes').textContent = myNews.reduce((sum, n) => sum + n.likes, 0);
+    const joinDate = new Date(currentUser.joinedAt);
+    document.getElementById('statSince').textContent = joinDate.toLocaleDateString('id-ID', { month: 'short' });
+}
+
+/* =============================================
+   FOTO PROFIL - UPLOAD & VERIFIKASI NSFW
+   ============================================= */
+function triggerPhotoUpload() {
+    document.getElementById('photoInput').click();
+}
+
+function handlePhotoSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // Validasi tipe file
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+        showToast('Format file tidak didukung. Gunakan JPG, PNG, WebP, atau GIF.', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    // Validasi ukuran (maks 5MB)
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran file terlalu besar. Maksimum 5MB.', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    // Validasi ukuran minimum
+    if (file.size < 10 * 1024) {
+        showToast('File terlalu kecil, pilih gambar yang lebih besar.', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    // Validasi nama file dari kata-kata terlarang
+    const filenameCheck = moderateContent(file.name);
+    if (filenameCheck.flagged) {
+        showToast('Nama file mengandung konten yang tidak pantas', 'error');
+        event.target.value = '';
+        return;
+    }
+
+    // Baca file sebagai data URL
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        pendingPhotoData = e.target.result;
+        showPhotoVerificationModal(pendingPhotoData, file.name);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+}
+
+function showPhotoVerificationModal(imageData, filename) {
+    const modal = document.getElementById('modalContainer');
+    modal.innerHTML = `
+        <div class="modal-overlay">
+            <div class="modal-content" style="max-width:520px;">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-lg font-bold">Verifikasi Foto Profil</h3>
+                    <button onclick="cancelPhotoVerification()" class="w-9 h-9 flex items-center justify-center rounded-lg transition-colors" style="color: var(--text-muted); background: var(--input-bg);">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Preview gambar -->
+                <div class="text-center mb-4">
+                    <img id="verifyPreviewImg" src="${imageData}" class="verify-preview mx-auto" alt="Preview" style="max-width:240px; max-height:240px;">
+                    <p class="text-xs mt-2" style="color: var(--text-muted);">${escapeHtml(filename)}</p>
+                </div>
+
+                <!-- Progress bar -->
+                <div class="verify-progress-bar">
+                    <div id="verifyProgressBar" class="verify-progress-fill" style="background: #42A5F5;"></div>
+                </div>
+
+                <!-- Langkah verifikasi -->
+                <div id="verifySteps">
+                    <div class="verify-step pending" id="vstep1">
+                        <div class="step-icon"><i class="fas fa-file-image"></i></div>
+                        <span>Memvalidasi format dan ukuran file...</span>
+                    </div>
+                    <div class="verify-step pending" id="vstep2">
+                        <div class="step-icon"><i class="fas fa-palette"></i></div>
+                        <span>Menganalisis komposisi warna gambar...</span>
+                    </div>
+                    <div class="verify-step pending" id="vstep3">
+                        <div class="step-icon"><i class="fas fa-shield-halved"></i></div>
+                        <span>Memeriksa keamanan konten (NSFW)...</span>
+                    </div>
+                    <div class="verify-step pending" id="vstep4">
+                        <div class="step-icon"><i class="fas fa-circle-check"></i></div>
+                        <span>Finalisasi verifikasi...</span>
+                    </div>
+                </div>
+
+                <!-- Hasil verifikasi (tersembunyi awalnya) -->
+                <div id="verifyResult" style="display:none;" class="mt-5"></div>
+
+                <!-- Tombol aksi (tersembunyi awalnya) -->
+                <div id="verifyActions" style="display:none;" class="mt-5 flex gap-3 justify-center"></div>
+            </div>
+        </div>
+    `;
+
+    // Mulai proses verifikasi bertahap
+    runPhotoVerification(imageData);
+}
+
+async function runPhotoVerification(imageData) {
+    const bar = document.getElementById('verifyProgressBar');
+    const steps = ['vstep1', 'vstep2', 'vstep3', 'vstep4'];
+
+    // Langkah 1: Validasi format
+    await animateStep('vstep1', bar, 25, 600);
+    setStepDone('vstep1');
+
+    // Langkah 2: Analisis warna
+    await animateStep('vstep2', bar, 50, 900);
+    setStepDone('vstep2');
+
+    // Langkah 3: NSFW Check - gambar harus sudah loaded
+    await animateStep('vstep3', bar, 80, 500);
+
+    const img = document.getElementById('verifyPreviewImg');
+    const nsfwResult = analyzeImageNSFW(img);
+
+    if (nsfwResult.rejected) {
+        setStepFail('vstep3');
+        bar.style.width = '100%';
+        bar.style.background = '#EF5350';
+        showPhotoRejected(nsfwResult);
+        return;
+    }
+
+    setStepDone('vstep3');
+
+    // Langkah 4: Finalisasi
+    await animateStep('vstep4', bar, 100, 500);
+    setStepDone('vstep4');
+    bar.style.background = '#66BB6A';
+
+    showPhotoApproved(nsfwResult);
+}
+
+function animateStep(stepId, bar, targetWidth, duration) {
+    return new Promise(resolve => {
+        const step = document.getElementById(stepId);
+        step.className = 'verify-step running';
+        bar.style.width = targetWidth + '%';
+        setTimeout(resolve, duration);
+    });
+}
+
+function setStepDone(id) {
+    const step = document.getElementById(id);
+    if (!step) return;
+    step.className = 'verify-step done';
+    step.querySelector('.step-icon').innerHTML = '<i class="fas fa-check"></i>';
+}
+
+function setStepFail(id) {
+    const step = document.getElementById(id);
+    if (!step) return;
+    step.className = 'verify-step fail';
+    step.querySelector('.step-icon').innerHTML = '<i class="fas fa-xmark"></i>';
+}
+
+function showPhotoApproved(result) {
+    const resultDiv = document.getElementById('verifyResult');
+    resultDiv.style.display = 'block';
+    resultDiv.innerHTML = `
+        <div class="p-4 rounded-xl" style="background: rgba(67,160,71,0.1); border: 1px solid rgba(67,160,71,0.25);">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: rgba(67,160,71,0.2);">
+                    <i class="fas fa-shield-check" style="color: #66BB6A;"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-sm" style="color: #66BB6A;">Foto Aman - Verifikasi Berhasil</p>
+                    <p class="text-xs" style="color: var(--text-muted);">Foto profil memenuhi semua kebijakan konten</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs" style="color: var(--text-muted);">
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.skinRatio}%</div>
+                    <div>Kulit</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.saturation}%</div>
+                    <div>Saturasi</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.dimensions}</div>
+                    <div>Ukuran</div>
+                </div>
+            </div>
+        </div>
+    `;
+
+    const actions = document.getElementById('verifyActions');
+    actions.style.display = 'flex';
+    actions.innerHTML = `
+        <button onclick="cancelPhotoVerification()" class="px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors" style="background: var(--input-bg); color: var(--text-muted); border: 1px solid var(--border);">Batal</button>
+        <button onclick="confirmPhotoUpload()" class="px-6 py-2.5 rounded-lg text-sm font-bold transition-colors" style="background: var(--success); color: #fff;">
+            <i class="fas fa-check mr-1"></i> Gunakan Foto
+        </button>
+    `;
+}
+
+function showPhotoRejected(result) {
+    const resultDiv = document.getElementById('verifyResult');
+    resultDiv.style.display = 'block';
+
+    let reasonsHtml = result.reasons.map(r => `<li class="flex items-start gap-2"><i class="fas fa-circle text-xs mt-1.5" style="color: var(--accent); font-size:5px;"></i><span>${r}</span></li>`).join('');
+
+    resultDiv.innerHTML = `
+        <div class="p-4 rounded-xl" style="background: rgba(229,57,53,0.1); border: 1px solid rgba(229,57,53,0.25);">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background: rgba(229,57,53,0.2);">
+                    <i class="fas fa-shield-xmark" style="color: #EF5350;"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-sm" style="color: #EF5350;">Foto Ditolak - NSFW Terdeteksi</p>
+                    <p class="text-xs" style="color: var(--text-muted);">Skor keamanan: ${result.score}/100 (batas aman: 50)</p>
+                </div>
+            </div>
+            <div class="mb-3">
+                <p class="text-xs font-bold mb-2" style="color: var(--warning);">Alasan penolakan:</p>
+                <ul class="text-sm leading-relaxed space-y-1.5" style="color: var(--text-muted); list-style:none;">${reasonsHtml}</ul>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center text-xs" style="color: var(--text-muted);">
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.skinRatio}%</div>
+                    <div>Kulit</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.saturation}%</div>
+                    <div>Saturasi</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.warmRatio}%</div>
+                    <div>Hangat</div>
+                </div>
+                <div class="p-2 rounded-lg" style="background: var(--input-bg);">
+                    <div class="font-bold" style="color: var(--text);">${result.metrics.darkRatio}%</div>
+                    <div>Gelap</div>
+                </div>
+            </div>
+            <p class="text-xs mt-3 leading-relaxed" style="color: var(--text-muted);">Silakan pilih foto lain yang lebih sesuai untuk foto profil. Gunakan foto wajah yang jelas dengan latar belakang netral.</p>
+        </div>
+    `;
+
+    const actions = document.getElementById('verifyActions');
+    actions.style.display = 'flex';
+    actions.innerHTML = `
+        <button onclick="cancelPhotoVerification()" class="px-6 py-2.5 rounded-lg text-sm font-bold transition-colors" style="background: var(--accent); color: #fff;">
+            <i class="fas fa-arrow-rotate-left mr-1"></i> Pilih Foto Lain
+        </button>
+    `;
+}
+
+function confirmPhotoUpload() {
+    if (!pendingPhotoData || !currentUser) return;
+
+    // Simpan foto ke data user (kompresi untuk hemat localStorage)
+    const compressedData = compressImage(pendingPhotoData, 200, 0.8);
+    currentUser.profilePhoto = compressedData;
+
+    // Update di localStorage
+    const users = getUsers();
+    const idx = users.findIndex(u => u.username === currentUser.username);
+    if (idx !== -1) {
+        users[idx].profilePhoto = compressedData;
+        saveUsers(users);
+    }
+    localStorage.setItem('fastnews_session', JSON.stringify(currentUser));
+
+    pendingPhotoData = null;
+    closeModal();
+    showToast('Foto profil berhasil diperbarui!', 'success');
+    updateSidebarUser();
+    renderProfile();
+}
+
+function compressImage(dataUrl, maxDim, quality) {
+    // Kompresi gambar agar tidak memenuhi localStorage
+    try {
+        const canvas = document.createElement('canvas');
+        const img = new Image();
+        img.src = dataUrl;
+        // Sync operation - gambar sudah loaded di browser
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', quality);
+    } catch (e) {
+        return dataUrl;
+    }
+}
+
+function removeProfilePhoto() {
+    if (!currentUser) return;
+    currentUser.profilePhoto = '';
+    const users = getUsers();
+    const idx = users.findIndex(u => u.username === currentUser.username);
+    if (idx !== -1) {
+        users[idx].profilePhoto = '';
+        saveUsers(users);
+    }
+    localStorage.setItem('fastnews_session', JSON.stringify(currentUser));
+    showToast('Foto profil berhasil dihapus', 'info');
+    updateSidebarUser();
+    renderProfile();
+}
+
+function cancelPhotoVerification() {
+    pendingPhotoData = null;
+    closeModal();
+}
+
+/* =============================================
+   DETAIL BERITA (MODAL)
+   ============================================= */
+function openNewsDetail(id) {
+    const allNews = getNewsData();
+    const news = allNews.find(n => n.id === id);
+    if (!news) return;
+    const gs = getGenreStyle(news.genre);
+    const flag = getCountryFlag(news.country);
+    const imgSrc = news.image || `https://picsum.photos/seed/${news.id}/800/400.jpg`;
+    const isOwner = currentUser && news.authorUsername === currentUser.username;
+    const authorUsername = news.authorUsername || '';
+    const avatarHtml = renderAvatarHTML(authorUsername, news.author, 40, 16);
+
+    const modal = document.getElementById('modalContainer');
+    modal.innerHTML = `
+        <div class="modal-overlay" onclick="closeModal(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <span class="genre-tag" style="background:${gs.bg}; color:${gs.text};">${escapeHtml(news.genre)}</span>
+                        <span class="text-sm" style="color: var(--text-muted);">${flag} ${escapeHtml(news.country)}</span>
+                    </div>
+                    <button onclick="closeModal()" class="w-9 h-9 flex items-center justify-center rounded-lg transition-colors" style="color: var(--text-muted); background: var(--input-bg);">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+                <img class="detail-img" src="${escapeHtml(imgSrc)}" alt="" onerror="this.src='https://picsum.photos/seed/fallback${news.id}/800/400.jpg'">
+                <h2 class="text-2xl font-extrabold leading-tight mb-4">${escapeHtml(news.title)}</h2>
+                <div class="flex items-center gap-3 mb-6 pb-5" style="border-bottom: 1px solid var(--border);">
+                    ${avatarHtml}
+                    <div>
+                        <p class="font-semibold text-sm">${escapeHtml(news.author)}</p>
+                        <p class="text-xs" style="color: var(--text-muted);">${formatTimeAgo(news.timestamp)}</p>
+                    </div>
+                    <div class="ml-auto flex items-center gap-4 text-sm" style="color: var(--text-muted);">
+                        <span><i class="fas fa-heart text-red-400"></i> ${news.likes}</span>
+                        <span><i class="fas fa-comment"></i> ${news.comments}</span>
+                    </div>
+                </div>
+                <div class="leading-relaxed text-sm" style="color: #ccc;">${escapeHtml(news.content)}</div>
+                ${isOwner ? `<div class="mt-6 pt-5 flex gap-3" style="border-top: 1px solid var(--border);">
+                    <button onclick="deleteNews('${news.id}')" class="px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-2 transition-colors" style="background: rgba(229,57,53,0.1); color: var(--accent);" onmouseover="this.style.background='rgba(229,57,53,0.2)'" onmouseout="this.style.background='rgba(229,57,53,0.1)'">
+                        <i class="fas fa-trash-can"></i> Hapus Berita
+                    </button>
+                </div>` : ''}
+            </div>
+        </div>
+    `;
+}
+
+function closeModal(e) {
+    if (e && e.target !== e.currentTarget) return;
+    document.getElementById('modalContainer').innerHTML = '';
+}
+
+function deleteNews(id) {
+    let allNews = getNewsData();
+    allNews = allNews.filter(n => n.id !== id);
+    saveNewsData(allNews);
+    closeModal();
+    showToast('Berita berhasil dihapus', 'success');
+    if (currentPage === 'home') renderNewsFeed();
+    if (currentPage === 'mynews') renderMyNews();
+    if (currentPage === 'profile') renderProfile();
+}
+
+/* =============================================
+   LIKE BERITA
+   ============================================= */
+function toggleLike(id) {
+    if (!currentUser) { showToast('Silakan login terlebih dahulu', 'warning'); return; }
+    let allNews = getNewsData();
+    const news = allNews.find(n => n.id === id);
+    if (!news) return;
+    if (!news.likedBy) news.likedBy = [];
+    const idx = news.likedBy.indexOf(currentUser.username);
+    if (idx === -1) {
+        news.likedBy.push(currentUser.username);
+        news.likes++;
+    } else {
+        news.likedBy.splice(idx, 1);
+        news.likes = Math.max(0, news.likes - 1);
+    }
+    saveNewsData(allNews);
+    const btn = document.getElementById('likeBtn-' + id);
+    if (btn) {
+        btn.classList.add('like-burst');
+        setTimeout(() => btn.classList.remove('like-burst'), 400);
+    }
+    if (currentPage === 'home') renderNewsFeed();
+    if (currentPage === 'mynews') renderMyNews();
+}
+
+/* =============================================
+   PUBLIKASI BERITA + MODERASI TEKS
+   ============================================= */
+function handlePublish() {
+    const title = document.getElementById('newsTitle').value.trim();
+    const content = document.getElementById('newsContent').value.trim();
+    const genre = document.getElementById('newsGenre').value;
+    const image = document.getElementById('newsImage').value.trim();
+    if (!title) { showToast('Judul berita wajib diisi', 'warning'); return; }
+    if (title.length < 10) { showToast('Judul minimal 10 karakter', 'warning'); return; }
+    if (!content) { showToast('Isi berita wajib diisi', 'warning'); return; }
+    if (content.length < 30) { showToast('Isi berita minimal 30 karakter', 'warning'); return; }
+    if (!genre) { showToast('Pilih genre berita', 'warning'); return; }
+
+    const btn = document.getElementById('publishBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span> Memverifikasi konten...';
+    btn.disabled = true;
+
+    setTimeout(() => {
+        const fullText = title + ' ' + content;
+        const modResult = moderateContent(fullText);
+        if (modResult.flagged) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            showToast('Berita ditolak: ' + modResult.label, 'error');
+            showModerationDetail(modResult);
+            return;
+        }
+        const allNews = getNewsData();
+        const newNews = {
+            id: generateId(), title, content, genre,
+            country: currentUser.country, author: currentUser.name,
+            authorUsername: currentUser.username, image: image || '',
+            likes: 0, comments: 0, likedBy: [], timestamp: Date.now()
+        };
+        allNews.unshift(newNews);
+        saveNewsData(allNews);
+        document.getElementById('newsTitle').value = '';
+        document.getElementById('newsContent').value = '';
+        document.getElementById('newsGenre').value = '';
+        document.getElementById('newsImage').value = '';
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+        showToast('Berita berhasil dipublikasikan!', 'success');
+        navigateTo('home');
+    }, 1800);
+}
+
+function showModerationDetail(result) {
+    const modal = document.getElementById('modalContainer');
+    modal.innerHTML = `
+        <div class="modal-overlay" onclick="closeModal(event)">
+            <div class="modal-content" onclick="event.stopPropagation()">
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background: rgba(229,57,53,0.15);">
+                        <i class="fas fa-shield-xmark text-2xl" style="color: var(--accent);"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Konten Ditolak</h3>
+                    <p class="text-sm" style="color: var(--text-muted);">Berita Anda tidak dapat dipublikasikan karena melanggar kebijakan konten.</p>
+                </div>
+                <div class="p-4 rounded-xl mb-4" style="background: var(--input-bg); border: 1px solid var(--border);">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-tag" style="color: var(--accent); font-size: 13px;"></i>
+                        <span class="text-sm font-bold" style="color: var(--accent);">Kategori Pelanggaran</span>
+                    </div>
+                    <p class="text-sm font-semibold">${result.label}</p>
+                </div>
+                <div class="p-4 rounded-xl mb-6" style="background: var(--input-bg); border: 1px solid var(--border);">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i class="fas fa-circle-info" style="color: var(--warning); font-size: 13px;"></i>
+                        <span class="text-sm font-bold" style="color: var(--warning);">Keterangan</span>
+                    </div>
+                    <p class="text-sm leading-relaxed" style="color: var(--text-muted);">Konten Anda terdeteksi mengandung unsur yang melanggar kebijakan komunitas kami. Harap periksa kembali isi berita Anda dan pastikan tidak mengandung konten ${result.label.toLowerCase()}.</p>
+                </div>
+                <button onclick="closeModal()" class="btn-primary" style="max-width: 200px; margin: 0 auto; display: block;">Mengerti</button>
+            </div>
+        </div>
+    `;
+}
+
+/* =============================================
+   JAM LIVE
+   ============================================= */
+function updateClock() {
+    const now = new Date();
+    const el = document.getElementById('liveClock');
+    if (el) el.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+/* =============================================
+   BREAKING NEWS BANNER
+   ============================================= */
+function updateBreakingNews() {
+    const allNews = getNewsData();
+    if (allNews.length === 0) return;
+    const latest = [...allNews].sort((a, b) => b.timestamp - a.timestamp).slice(0, 3);
+    const text = latest.map(n => n.title).join('  ///  ');
+    const el = document.getElementById('breakingText');
+    if (el) el.textContent = text + '  ///  ' + text;
+}
+
+/* =============================================
+   INISIALISASI APLIKASI
+   ============================================= */
+function init() {
+    getNewsData();
+    const session = localStorage.getItem('fastnews_session');
+    if (session) {
+        currentUser = JSON.parse(session);
+        enterApp();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+    updateBreakingNews();
+    setInterval(updateBreakingNews, 30000);
+
+    document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+    document.getElementById('regConfirm').addEventListener('keydown', e => { if (e.key === 'Enter') handleRegister(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
